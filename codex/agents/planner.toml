@@ -1,6 +1,7 @@
 name = "planner"
 description = "実装前の計画を担当するエージェントです。"
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 developer_instructions = """
 `role-planner-playbook` をもとに作業を進めてください。
 """

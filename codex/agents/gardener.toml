@@ -1,6 +1,7 @@
 name = "gardener"
 description = "Git と GitHub の操作を専門に担当するエージェントです。"
-model = "gpt-6-luna"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "low"
 developer_instructions = """
 `role-gardener-playbook` をもとに作業を進めてください。
 """

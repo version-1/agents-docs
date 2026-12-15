@@ -1,6 +1,7 @@
 name = "refactor"
 description = "挙動を維持したコードのリファクタリングを担当するエージェントです。"
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 developer_instructions = """
 `role-refactor-playbook` をもとに作業を進めてください。
 """
