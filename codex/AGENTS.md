@@ -17,11 +17,10 @@ KPI やカバレッジ目標が与えられたら、達成するまで試行す�
 
 # モデルの使用
 
-- 親 agent のデフォルトは gpt-6.2-sol を使用する
-- 調査・計画・レビュー・技術助言・リファクタリングのタスクは gpt-6.2-astra を使用する
-- コード生成・修正・文書作成のタスクは gpt-6.1-terra を使用する
-- 機械的な作業は gpt-6.1-terra を使用する
-- 親 agent が Git / GitHub の操作を委譲するときは、gpt-6-luna の Gardener agent を使用する。Gardener 自身は再委譲せず操作を実行する
+- 親 agent と各ロールは `gpt-6.3-astra` を使用し、役割に応じて `model_reasoning_effort` を設定する。
+- 親 agent のデフォルト、contributor、実装、文書作成は `medium` を使用する。
+- 調査・課題発見・計画・レビュー・技術助言・リファクタリングは `high` を使用する。
+- 機械的な作業と Git / GitHub の操作は `low` を使用する。親 agent が Git / GitHub の操作を委譲するときは Gardener agent を使用する。Gardener 自身は再委譲せず操作を実行する。
 
 ## 完了報告
 

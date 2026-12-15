@@ -1,4 +1,5 @@
-model = "gpt-6.2-sol"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 personality = "pragmatic"
 web_search = "live"
 default_permissions = "project-edit"

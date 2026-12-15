@@ -1,6 +1,7 @@
 name = "worker"
 description = "機械的なコマンド作業を担当するエージェントです。"
-model = "gpt-6.1-terra"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "low"
 developer_instructions = """
 `role-worker-playbook` をもとに作業を進めてください。
 """
