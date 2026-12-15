@@ -171,9 +171,15 @@ prefix_rule(
 # ----------------------------------------
 
 prefix_rule(
-    pattern = ["bq", ["ls", "query"]],
+    pattern = ["bq", "ls"],
     decision = "allow",
-    justification = "BigQuery の一覧取得とクエリ実行を許可"
+    justification = "BigQuery の一覧取得を許可"
+)
+
+prefix_rule(
+    pattern = ["bq", "query", "--dry_run"],
+    decision = "allow",
+    justification = "BigQuery のクエリのドライランを許可"
 )
 
 # ----------------------------------------
