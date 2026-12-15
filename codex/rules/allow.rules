@@ -167,6 +167,22 @@ prefix_rule(
 )
 
 # ----------------------------------------
+# BigQuery
+# ----------------------------------------
+
+prefix_rule(
+    pattern = ["bq", "ls"],
+    decision = "allow",
+    justification = "BigQuery の一覧取得を許可"
+)
+
+prefix_rule(
+    pattern = ["bq", "query", "--dry_run"],
+    decision = "allow",
+    justification = "BigQuery のクエリのドライランを許可"
+)
+
+# ----------------------------------------
 # Read-only and local commands
 # ----------------------------------------
 
