@@ -458,8 +458,14 @@ func TestRepositoryCatalogBuildsOffline(t *testing.T) {
 		t.Fatal(err)
 	}
 	expectedSkills := repositorySourceSkills(t, repo, ext)
+	if _, ok := expectedSkills["tasq-cli"]; ok {
+		t.Fatal("tasq-cli belongs to tasq-tools")
+	}
+	if _, ok := expectedSkills["tq-orchestrator"]; !ok {
+		t.Fatal("missing tq-orchestrator")
+	}
 	ungroupedSkills := map[string]struct{}{
-		"tasq-cli":        {},
+
 		"tq-orchestrator": {},
 	}
 	groupedSkills := map[string]struct{}{}

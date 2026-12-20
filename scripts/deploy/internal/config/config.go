@@ -8,7 +8,8 @@ import (
 )
 
 type Config struct {
-	Items []Item `json:"items"`
+	TasqTools bool   `json:"tasqTools"`
+	Items     []Item `json:"items"`
 }
 
 type Item struct {

@@ -14,10 +14,12 @@ import (
 	"deploy/internal/matcher"
 	"deploy/internal/pathutil"
 	"deploy/internal/skillscan"
+	"deploy/internal/tasq"
 	"deploy/internal/template"
 )
 
 type Options struct {
+	keepPlugins        bool
 	Tag                string
 	DryRun             bool
 	NoColor            bool
@@ -114,7 +116,13 @@ func (r Runner) Run(configPath string, opts Options) error {
 	if err := r.deployConfiguredItems(cfg, cwd, configDir, backupRoot, vars, opts); err != nil {
 		return err
 	}
-	return r.deployExternalSkills(externalSkills, externalConfigDir, len(cfg.Items), backupRoot, opts)
+	if err := r.deployExternalSkills(externalSkills, externalConfigDir, len(cfg.Items), backupRoot, opts); err != nil {
+		return err
+	}
+	if cfg.TasqTools {
+		tasq.Sync(r.out, opts.DryRun)
+	}
+	return nil
 }
 
 func (r Runner) prepareOptionalExternalSkills(path string, cfg config.Config, cwd string) ([]fetchedExternalSkill, string, func(), error) {
@@ -138,6 +146,7 @@ func (r Runner) deployConfiguredItems(cfg config.Config, cwd, configDir, backupR
 		if err != nil {
 			return err
 		}
+		opts.keepPlugins = item.Template && item.Source == "codex/config.toml"
 		if err := r.deployItem(i, src, dst, excludeMatcher, item.Preserve, item.Replace, item.Flatten, item.Template, item.MergeJSON, backupRoot, vars, opts); err != nil {
 			return err
 		}
@@ -286,6 +295,9 @@ func (r Runner) deployItem(index int, src, dst string, excludeMatcher matcher.Ma
 		if mergeJSON {
 			return r.deployMergedJSONFile(index, src, dst, backupRoot, report, opts)
 		}
+		if opts.keepPlugins && vars == nil {
+			vars = defaultCodexVars()
+		}
 		if tmpl && vars != nil {
 			return r.deployTemplateFile(index, src, dst, info.Mode(), replace, backupRoot, vars, report, opts)
 		}
@@ -416,6 +428,9 @@ func (r Runner) deployTemplateFile(index int, src, dst string, mode os.FileMode,
 	}
 
 	expanded, err := template.ExpandFile(src, vars)
+	if err == nil && opts.keepPlugins {
+		expanded, err = tasq.Preserve(dst, expanded)
+	}
 	if err != nil {
 		return fmt.Errorf("items[%d]: %w", index, err)
 	}
@@ -606,4 +621,14 @@ func backupPathFor(backupRoot, dst string) string {
 
 func fileOptions(opts Options) fileops.Options {
 	return fileops.Options{DryRun: opts.DryRun}
+}
+
+// A checkout without config.local.json has no machine-specific permission entries.
+func defaultCodexVars() template.Vars {
+	edit := map[string]any{
+		"workspace_roots": map[string]any{},
+		"filesystem":      map[string]any{},
+		"network":         map[string]any{"unix_sockets": map[string]any{}},
+	}
+	return template.Vars{"codex": map[string]any{"permissions": map[string]any{"project_edit": edit}}}
 }

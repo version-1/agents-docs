@@ -6,7 +6,7 @@
 
 従来は `codex/skills` を `~/.codex/skills`、同じ内容を `~/.claude/skills` へ直接コピーしていた。この方式では、環境ごとに選ぶ単位がなく、host が管理する plugin の状態とも分離していた。外部 skill の配布先も lock に混在していた。
 
-移行後は、共通原本から全 plugin を一度だけ生成し、host ごとに native install を実行する。marketplace の生成・ローカル配布は host の登録・install・有効化を変更しない。host cache や設定ファイルを直接編集しない。
+移行後は、共通原本から全 plugin を一度だけ生成し、host ごとに native install を実行する。marketplace の生成・ローカル配布は host の登録・install・有効化を変更しない。Tasq の移行処理は以下の例外となる。
 
 | 項目 | 旧方式 | 移行後 |
 |---|---|---|
@@ -16,6 +16,15 @@
 | 選択単位 | 一括コピー | group plugin または skill plugin を host ごとに install |
 | host への反映 | skill directory を直接置換 | marketplace を登録して native install |
 | 既存 skill directory | deploy が置換 | 自動削除・自動置換しない |
+
+## Tasq Tools への移行
+
+1. `make deploy-dry-run` で対象 CLI と重複警告を確認する。Tasq の CLI 操作は実行しない。
+2. `make deploy` を実行する。PATH にある Codex と Claude Code ごとに [公式 marketplace](https://github.com/version-1/tasq) の main を登録し、`tasq-tools@tasq` を導入する。再実行時も marketplace と plugin 本体を更新する。別の配布元や別のブランチを同名登録している場合は登録内容を確認する。
+3. 新しいセッションで `codex plugin list --marketplace tasq --json` または `claude plugin list --json` の enabled を確認する。deploy は新版の有効化を確認できた環境でのみ、有効な `skill-tasq-cli@agents-docs` を無効化する。Claude Code は user scope を対象とする。
+4. 手動配置の同名スキルは警告に表示されたパスを確認し、必要に応じて自分で退避する。通信や導入に失敗した場合、旧版は無効化せず、ほかの処理を続ける。接続や登録先を確認して再実行する。
+
+`tq-orchestrator` は引き続き `skill-tq-orchestrator@agents-docs` から個別に追加する。
 
 ## 入力と生成物
 
@@ -68,7 +77,7 @@ skills/internal + external-skills.json + skill-groups.json + plugins/
        必要な plugin を add              必要な plugin を install
 ```
 
-外部 skill は marketplace build 時に全 14 件を取得し、hash を検証して取り込む。install 時の選択は host に移管するため、profile や selection による取得対象の絞り込みは行わない。生成される group と個別 plugin の一覧は `make build-plugins` の出力で確認する。
+外部 skill は marketplace build 時に全 13 件を取得し、hash を検証して取り込む。install 時の選択は host に移管するため、profile や selection による取得対象の絞り込みは行わない。生成される group と個別 plugin の一覧は `make build-plugins` の出力で確認する。
 
 ## 生成と任意のローカル配布
 
@@ -85,7 +94,7 @@ make deploy-plugins-dry-run
 make deploy-plugins
 ```
 
-通常の `make deploy[-dry-run]` は plugin build と非-skill 資産の配布を行う。`TAG=skills` は plugin marketplace のみを対象にする。これらの操作は host の marketplace 登録や plugin install を実行しない。
+通常の `make deploy[-dry-run]` は plugin build と非-skill 資産の配布を行う。`TAG=skills` は plugin marketplace のみを対象にする。タグを指定しない場合は Tasq 公式 plugin も処理する。
 
 ### 失敗時の扱いと手動 rollback
 
