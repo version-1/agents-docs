@@ -23,7 +23,9 @@ make deploy-plugins-dry-run
 make deploy-plugins
 ```
 
-plugin 配布は `~/.local/share/agents-docs/marketplace` を backup 後に置き換えます。host の marketplace 登録、plugin の追加・有効化、cache の操作は deploy の責務ではありません。
+plugin 配布は `~/.local/share/agents-docs/marketplace` を backup 後に置き換えます。このローカル marketplace の登録は手動です。
+
+タグなしの `make deploy` では `deploy.json` の `tasqTools: true` により、利用可能な Codex と Claude Code に公式 `tasq-tools@tasq` を導入し、毎回 main に更新します。`make deploy-dry-run` は予定を表示します。新版の有効化を確認した CLI だけ旧版を無効化し、手動配置は残します。警告が出たら [移行手順](../../docs/plugin-distribution.md#tasq-tools-への移行) を確認して再実行してください。`TAG=skills` や `make deploy-plugins` はこの処理を行いません。
 
 ## deploy CLI
 

@@ -1,4 +1,5 @@
 {
+  "tasqTools": true,
   "items": [
     {
       "source": "out/marketplace",
@@ -69,6 +70,7 @@
       "source": "claude/settings.json",
       "tags": ["config"],
       "destination": "~/.claude/settings.json",
+      "mergeJSON": true,
       "exclude": [
         "**/.DS_Store"
       ]

@@ -10,7 +10,7 @@ group と個別 plugin の skill 実体は `skills/internal/<skill-name>/SKILL.m
 
 group の正本は `skill-groups.json` です。build は group plugin と各 skill の個別 `skill-<name>` plugin を生成し、`plugins/` の手管理 plugin も検証して取り込みます。`includes` を持つ group は参照先 group の skill を合成して同梱します。相対 resource を参照する個別 plugin には必須の closure が同梱されます。具体的な生成・登録・移行手順は [plugin 配布](plugin-distribution.md) を参照してください。
 
-`tasq-cli` と `tq-orchestrator` は group に含めず、各 `skill-tasq-cli` と `skill-tq-orchestrator` plugin として利用します。
+`make deploy` は [Tasq 公式の移行手順](plugin-distribution.md#tasq-tools-への移行) に沿って `tasq-tools@tasq` を導入・更新します。`tq-orchestrator` は引き続き個別の `skill-tq-orchestrator@agents-docs` で利用します。
 
 | グループ | 用途 | 代表 skill / 数 |
 |---|---|---|
@@ -172,7 +172,9 @@ skill 間の明示的な併用・優先関係は [docs/skill-dependency-map.md](
 | `empirical-prompt-tuning` | `mizchi/skills` | 判断定義型 / スコアリング・査定型 | skill やプロンプトを実験的に改善し、評価と反復で性能を詰めるために使う。 |
 | `grape-usage` | `version-1/grape` | 行動定義型 / リファレンス型 | 安全な push、ポリシーで制限された rebase、worktree 操作など、grape コマンドの正確な利用方法を確認するときに使う。 |
 | `japanese-tech-writing` | `k16shikano/fd287c3133457c4fd8f5601d34aa817d` | 判断定義型 / 判断基準・評価型 | 日本語の技術文書・書籍原稿を執筆・推敲するときに、段落構成、論証、読者の負荷、語り、表現の規範を適用する。 |
-| `tasq-cli` | `version-1/tasq` | リファレンス型 | Tasq の typed CLI を使った課題、コメント、artifact の操作を確認するときに使う。個別 plugin `skill-tasq-cli` として利用する。 |
+| `tasq-cli` | `version-1/tasq` | リファレンス型 | Tasq の typed CLI を使った課題、コメント、artifact の操作を確認するときに使う。`tasq-tools@tasq` に同梱。 |
+| `tasq-permission-check` | `version-1/tasq` | 検査型 | `codex execpolicy check` と `jq` で Codex Rules を確認する。`tasq-tools@tasq` に同梱。 |
+| `tasq-issue-planning` | `version-1/tasq` | ワークフロー型 | 要件をレビュー可能な Issue に分割し、依頼に応じて起票する。`tasq-tools@tasq` に同梱。 |
 | `tq-orchestrator` | `version-1/tasq` | ワークフロー型 | Tasq の ready issue を監視し、subagent への委譲をオーケストレーションするときに使う。個別 plugin `skill-tq-orchestrator` として利用する。 |
 
 ## 運用メモ

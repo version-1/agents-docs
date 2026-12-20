@@ -14,7 +14,11 @@
 | external skill loader | 全外部 skill の取得と hash lock 検証 | 恒久的な host cache |
 | file operations | コピー、backup、replace、dry-run report | 設定解釈 |
 
-host の marketplace 登録、plugin install / enable、host cache の更新、host 設定ファイルの直接編集は builder / deploy の責務外である。marketplace を生成・配布しても有効化状態は変えない。
+ローカル marketplace の生成・配布と外部 plugin の同期を分離する。`deploy.json` の `tasqTools` が有効な全体配布では、通常の配布後に `internal/tasq` を呼ぶ。dry-run は CLI の存在確認と予定表示に限る。CLI ごとの失敗は警告として扱う。
+
+- Codex は marketplace の add または upgrade 後に毎回 plugin add を実行する。list の installed で有効化を確認し、disable サブコマンドがないため旧版の enabled を TOML で false に変更し、一時ファイルから置換する。設定テンプレートの配布時は plugins と marketplaces を引き継ぐ。ローカル変数がないときは端末固有の権限追加を空にする。
+- Claude Code は設定のトップレベルを mergeJSON で引き継ぐ。marketplace の add または update 後、user scope の導入状態に応じて install または update する。無効なら enable 後に再確認し、新版が有効なときだけ旧版を disable する。
+- 両者とも公式 Git URL の main を使う。手動配置の同名スキルは警告だけを出す。移行と再試行は [配布ガイド](../../docs/plugin-distribution.md#tasq-tools-への移行) を参照する。
 
 ## Plugin build flow
 

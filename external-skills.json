@@ -60,12 +60,6 @@
     "treeHash": "fe6471cc9b5b97aae0b576ccb92ffd9b0207589d"
   },
   {
-    "name": "tasq-cli",
-    "url": "https://github.com/version-1/tasq/tree/8fe534810005eb403791ca7307104a67501a71ea/.agents/skills/tasq-cli",
-    "type": "git",
-    "treeHash": "31ed88681650306f8edf34ef1237eb0a767eddb1"
-  },
-  {
     "name": "tq-orchestrator",
     "url": "https://github.com/version-1/tasq/tree/8fe534810005eb403791ca7307104a67501a71ea/.agents/skills/tq-orchestrator",
     "type": "git",
