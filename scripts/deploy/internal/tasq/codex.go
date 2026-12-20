@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"github.com/pelletier/go-toml/v2"
 )
@@ -19,7 +20,12 @@ func Preserve(path string, base []byte) ([]byte, error) {
 	}
 	var current map[string]any
 	if err = toml.Unmarshal(data, &current); err != nil {
-		return nil, err
+		// Older deployments copied the raw template without config.local.json.
+		placeholder := regexp.MustCompile(`(?m)^\{\{codex\.permissions\.project_edit\.(workspace_roots|filesystem|network\.unix_sockets)\}\}\r?$`)
+		current = nil
+		if err = toml.Unmarshal(placeholder.ReplaceAll(data, nil), &current); err != nil {
+			return nil, err
+		}
 	}
 	keep := map[string]any{}
 	for _, key := range []string{"plugins", "marketplaces"} {

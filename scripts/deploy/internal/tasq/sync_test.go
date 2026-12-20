@@ -78,16 +78,16 @@ func TestClaude(t *testing.T) {
 	refresh := step{"marketplace update tasq", ""}
 	enabled := step{"list --json", `[{"id":"tasq-tools@tasq","enabled":true,"scope":"user"},{"id":"skill-tasq-cli@agents-docs","enabled":true}]`}
 	disabled := step{"list --json", `[{"id":"tasq-tools@tasq","enabled":false},{"id":"skill-tasq-cli@agents-docs","enabled":true}]`}
-	disable := step{"disable " + legacy, ""}
-	update := step{"update " + plugin, ""}
-	enable := step{"enable " + plugin, ""}
-	if err := claude(script(t, first, step{"marketplace add " + source + "#main", ""}, step{"list --json", "[]"}, step{"install " + plugin, ""}, enabled, disable)); err != nil {
+	disable := step{"disable --scope user " + legacy, ""}
+	update := step{"update --scope user " + plugin, ""}
+	enable := step{"enable --scope user " + plugin, ""}
+	if err := claude(script(t, first, step{"marketplace add " + source + "#main", ""}, step{"list --json", "[]"}, step{"install --scope user " + plugin, ""}, enabled, disable)); err != nil {
 		t.Fatal(err)
 	}
 	if err := claude(script(t, existing, refresh, disabled, update, disabled, enable, enabled, disable)); err != nil {
 		t.Fatal(err)
 	}
-	if err := claude(script(t, existing, refresh, enabled, step{"update " + plugin, "offline"})); err == nil {
+	if err := claude(script(t, existing, refresh, enabled, step{"update --scope user " + plugin, "offline"})); err == nil {
 		t.Fatal("expected update error")
 	}
 	if err := claude(script(t, existing, refresh, disabled, update, disabled, enable, disabled)); err == nil {
@@ -139,5 +139,22 @@ func TestAvailability(t *testing.T) {
 				t.Fatal("manual skill changed")
 			}
 		})
+	}
+}
+
+func TestPreserveLegacyTemplate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.toml")
+	raw, err := os.ReadFile("../../../../codex/config.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, path, string(raw)+"\n[plugins.'"+legacy+"']\nenabled=true\n")
+	data, err := Preserve(path, []byte("model='test'"))
+	if err != nil || !strings.Contains(string(data), legacy) || strings.Contains(string(data), "{{") {
+		t.Fatalf("%s: %v", data, err)
+	}
+	write(t, path, "[invalid")
+	if _, err := Preserve(path, nil); err == nil {
+		t.Fatal("ignored malformed TOML")
 	}
 }

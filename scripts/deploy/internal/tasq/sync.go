@@ -160,7 +160,7 @@ func claude(run command) error {
 	if _, ok := before[plugin]; ok {
 		action = "update"
 	}
-	if _, err = run(action, plugin); err != nil {
+	if _, err = run(action, "--scope", "user", plugin); err != nil {
 		return err
 	}
 	after, err := claudeList(run)
@@ -168,7 +168,7 @@ func claude(run command) error {
 		return err
 	}
 	if enabled, found := after[plugin]; found && !enabled {
-		if _, err = run("enable", plugin); err != nil {
+		if _, err = run("enable", "--scope", "user", plugin); err != nil {
 			return err
 		}
 		after, err = claudeList(run)
@@ -180,7 +180,7 @@ func claude(run command) error {
 		return fmt.Errorf("activation not confirmed")
 	}
 	if after[legacy] {
-		_, err = run("disable", legacy)
+		_, err = run("disable", "--scope", "user", legacy)
 	}
 	return err
 }
